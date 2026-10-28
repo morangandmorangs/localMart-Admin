@@ -3,6 +3,9 @@ import { createBrowserRouter } from 'react-router-dom'
 import AdminLayout from '@/components/AdminLayout'
 import RequireAuth from '@/components/RequireAuth'
 import AddProductPage from '@/pages/AddProductPage'
+import BannerFestivalsPage from '@/pages/BannerFestivalsPage'
+import BannerFormPage from '@/pages/BannerFormPage'
+import BannersPage from '@/pages/BannersPage'
 import CultivationPage from '@/pages/CultivationPage'
 import ApprovalsPage from '@/pages/ApprovalsPage'
 import DashboardPage from '@/pages/DashboardPage'
@@ -26,6 +29,10 @@ export const router = createBrowserRouter([
           { index: true, element: <DashboardPage /> },
           { path: 'products', element: <ProductsPage /> },
           { path: 'products/new', element: <AddProductPage /> },
+          { path: 'banners', element: <BannersPage /> },
+          { path: 'banners/new', element: <BannerFormPage /> },
+          { path: 'banners/festivals', element: <BannerFestivalsPage /> },
+          { path: 'banners/:bannerId', element: <BannerFormPage /> },
           { path: 'approvals', element: <ApprovalsPage /> },
           // Keyed, so switching between the two lists starts each from its own filter.
           { path: 'merchants', element: <PartnersPage key="merchants" kind="merchants" /> },
