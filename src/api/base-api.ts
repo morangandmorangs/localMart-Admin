@@ -101,7 +101,7 @@ const baseQuery: BaseQueryFn<string | FetchArgs, unknown, ApiError> = async (
 export const adminApi = createApi({
   reducerPath: 'adminApi',
   baseQuery,
-  tagTypes: ['Me', 'Catalog', 'Proposals', 'Partners'],
+  tagTypes: ['Me', 'Catalog', 'Proposals', 'Partners', 'Banners'],
   endpoints: () => ({}),
 })
 

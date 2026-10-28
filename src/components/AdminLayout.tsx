@@ -1,5 +1,6 @@
 import {
   ClipboardCheck,
+  GalleryHorizontal,
   LayoutDashboard,
   LogOut,
   Package,
@@ -57,6 +58,7 @@ const NAV_GROUPS: NavItem[][] = [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
     { to: '/products/new', label: 'Add Products', icon: PackagePlus },
     { to: '/products', label: 'Read Products', icon: Package, end: true },
+    { to: '/banners', label: 'Banners', icon: GalleryHorizontal },
   ],
   [
     { to: '/merchants', label: 'Merchants List', icon: Store },
