@@ -1,6 +1,7 @@
 import {
   ClipboardCheck,
   GalleryHorizontal,
+  Lightbulb,
   LayoutDashboard,
   LogOut,
   Package,
@@ -15,9 +16,9 @@ import {
 import { Fragment } from 'react'
 import { Link, Outlet, matchPath, useLocation } from 'react-router-dom'
 
-import { useMeQuery } from '@/api/auth-api'
-import { usePendingProposalCountQuery } from '@/api/catalog-api'
-import { usePartnersQuery } from '@/api/partners-api'
+import { useMeQuery } from '@/store/services/authApi'
+import { usePendingProposalCountQuery } from '@/store/services/catalogApi'
+import { usePartnersQuery } from '@/store/services/partnersApi'
 import { Separator } from '@/components/ui/separator'
 import {
   Sidebar,
@@ -37,8 +38,8 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar'
 import { Skeleton } from '@/components/ui/skeleton'
-import { signedOut } from '@/store/auth-slice'
-import { useAppDispatch } from '@/store/store'
+import { selectAdmin, signedOut } from '@/store/slice/authSlice'
+import { useAppDispatch, useAppSelector } from '@/store/store'
 
 interface NavItem {
   to: string
@@ -71,7 +72,10 @@ const NAV_GROUPS: NavItem[][] = [
   ],
 ]
 
-const NAV = NAV_GROUPS.flat()
+/** Only the Developer designation gets this group (the page checks too). */
+const DEVELOPER_GROUP: NavItem[] = [{ to: '/new-ideas', label: 'New Ideas', icon: Lightbulb }]
+
+const NAV = [...NAV_GROUPS, DEVELOPER_GROUP].flat()
 
 /** Everything waiting on an admin: proposed products, and partners whose documents are in. */
 function usePendingApprovals(): number {
@@ -85,6 +89,8 @@ function usePendingApprovals(): number {
 export default function AdminLayout() {
   const dispatch = useAppDispatch()
   const me = useMeQuery()
+  const admin = useAppSelector(selectAdmin)
+  const groups = admin?.designation === 'Developer' ? [...NAV_GROUPS, DEVELOPER_GROUP] : NAV_GROUPS
   const pending = usePendingApprovals()
   const { pathname } = useLocation()
   const current = NAV.find((item) => matchPath({ path: item.to, end: item.end ?? false }, pathname))
@@ -109,7 +115,7 @@ export default function AdminLayout() {
         </SidebarHeader>
 
         <SidebarContent className="justify-center">
-          {NAV_GROUPS.map((group, i) => (
+          {groups.map((group, i) => (
             <Fragment key={group[0].to}>
               {i > 0 && <SidebarSeparator />}
               <SidebarGroup>

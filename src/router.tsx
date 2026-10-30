@@ -10,6 +10,7 @@ import CultivationPage from '@/pages/CultivationPage'
 import ApprovalsPage from '@/pages/ApprovalsPage'
 import DashboardPage from '@/pages/DashboardPage'
 import LoginPage from '@/pages/LoginPage'
+import NewIdeasPage from '@/pages/NewIdeasPage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import PartnersPage from '@/pages/PartnersPage'
 import ProductsPage from '@/pages/ProductsPage'
@@ -39,6 +40,7 @@ export const router = createBrowserRouter([
           { path: 'drivers', element: <PartnersPage key="drivers" kind="drivers" /> },
           { path: 'farmers', element: <PartnersPage key="farmers" kind="farmers" /> },
           { path: 'cultivation', element: <CultivationPage /> },
+          { path: 'new-ideas', element: <NewIdeasPage /> },
         ],
       },
     ],

@@ -6,7 +6,7 @@ import {
   useCropCatalogQuery,
   useCultivationQuery,
   type CultivationRecord,
-} from '@/api/cultivation-api'
+} from '@/store/services/cultivationApi'
 import ErrorNote from '@/components/ErrorNote'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'

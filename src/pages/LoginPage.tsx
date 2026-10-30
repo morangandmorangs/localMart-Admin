@@ -2,16 +2,16 @@ import { useState, type FormEvent } from 'react'
 import { AlertCircle, Loader2, LogIn, ShieldCheck } from 'lucide-react'
 import { Navigate, useLocation } from 'react-router-dom'
 
-import { useLoginMutation } from '@/api/auth-api'
-import { isApiError } from '@/api/base-api'
+import { useLoginMutation } from '@/store/services/authApi'
+import { isApiError } from '@/config/apiConfig'
 import PasswordInput from '@/components/PasswordInput'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { selectToken, signedIn } from '@/store/auth-slice'
-import { useAppDispatch, useAppSelector } from '@/store/store'
+import { selectToken } from '@/store/slice/authSlice'
+import { useAppSelector } from '@/store/store'
 
 /**
  * Where to go after signing in: the page RequireAuth was guarding, if it is
@@ -23,9 +23,8 @@ const returnPath = (state: unknown): string => {
   return typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') ? from : '/'
 }
 
-/** Signs an admin in against localMart-BE (POST /api/admin/auth/login). */
+/** Signs an admin in against localMart-BEE (POST /api/admin/auth/login). */
 export default function LoginPage() {
-  const dispatch = useAppDispatch()
   const token = useAppSelector(selectToken)
   const location = useLocation()
   const [login, { isLoading }] = useLoginMutation()
@@ -39,11 +38,10 @@ export default function LoginPage() {
     const form = new FormData(event.currentTarget)
     setError(null)
     try {
-      const session = await login({
+      await login({
         email: String(form.get('email') ?? ''),
         password: String(form.get('password') ?? ''),
       }).unwrap()
-      dispatch(signedIn(session.token))
     } catch (err) {
       setError(isApiError(err) ? err.message : 'Sign-in failed. Try again.')
     }

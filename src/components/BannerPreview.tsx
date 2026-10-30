@@ -1,6 +1,6 @@
 import { ImageIcon } from 'lucide-react'
 
-import type { BannerDesign } from '@/api/banners-api'
+import type { BannerDesign } from '@/store/services/bannersApi'
 import { artOf, themeOf } from '@/lib/banner-design'
 import { safeHttpUrl } from '@/lib/url'
 import { cn } from '@/lib/utils'

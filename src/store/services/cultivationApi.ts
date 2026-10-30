@@ -1,4 +1,5 @@
-import { adminApi, type Envelope, type PageMeta } from './base-api'
+import type { Envelope, PageMeta } from '@/config/apiConfig'
+import { adminApi } from '@/config/apiSlice'
 
 export const CULTIVATION_STAGES = [
   { value: 'growing', label: 'Growing' },

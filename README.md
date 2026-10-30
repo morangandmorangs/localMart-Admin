@@ -1,6 +1,6 @@
 # Local Mart Admin
 
-The admin web app for Local Mart. It calls localMart-BE's admin API directly. Built with Vite, React 19 and TypeScript, using Redux Toolkit (RTK Query) for server data, React Router 7 (`react-router-dom`) for pages, Tailwind CSS 4 with shadcn/ui (base-nova style on Base UI), and lucide-react icons.
+The admin web app for Local Mart. It calls localMart-BEE's admin API directly. Built with Vite, React 19 and TypeScript, using Redux Toolkit (RTK Query) for server data, React Router 7 (`react-router-dom`) for pages, Tailwind CSS 4 with shadcn/ui (base-nova style on Base UI), and lucide-react icons.
 
 ## Run it
 
@@ -11,11 +11,11 @@ npm run build    # tsc -b && vite build -> dist/
 npm run lint     # oxlint
 ```
 
-From the workspace root, `npm run dev` (or `npm run dev:web`) starts it together with the gateway and localMart-BE.
+From the workspace root, `npm run dev` (or `npm run dev:web`) starts it together with the gateway and localMart-BEE.
 
-In dev, Vite proxies `/api` to the Nginx gateway on `http://localhost:8000`, which sends these paths to localMart-BE. The gateway and localMart-BE must be running. The port is pinned to 5174 because localMart-BE's CORS allowlist (`src/config/allowOrigins.ts`) names that origin. Set `VITE_API_URL` to call another API base; the default is `/api` on the same origin.
+In dev, Vite proxies `/api` to the Nginx gateway on `http://localhost:8000`, which sends these paths to localMart-BEE. The gateway and localMart-BEE must be running. The port is pinned to 5174 because localMart-BEE's CORS allowlist (`src/config/allowOrigins.ts`) names that origin. Set `VITE_API_URL` to call another API base; the default is `/api` on the same origin.
 
-Sign in with a localMart-BE admin account. `npm run db:seed` in localMart-BE creates them from its `SEED_*` variables.
+Sign in with a localMart-BEE admin account. `npm run db:seed` in localMart-BEE creates them from its `SEED_*` variables.
 
 Routes are client-side (`/login`, `/`, and so on), so whatever serves `dist/` in production must answer unknown paths with `index.html`.
 
@@ -36,12 +36,12 @@ Use these tokens (`bg-card`, `text-muted-foreground`, …), not raw colours. A `
 
 | Path | What |
 | --- | --- |
-| `src/api/base-api.ts` | The one RTK Query API (`adminApi`). It adds the bearer token, turns localMart-BE's error envelope into an `ApiError`, and signs out on a 401 |
+| `src/api/base-api.ts` | The one RTK Query API (`adminApi`). It adds the bearer token, turns localMart-BEE's error envelope into an `ApiError`, and signs out on a 401 |
 | `src/api/*-api.ts` | Endpoints per feature, added with `adminApi.injectEndpoints`. Unwrap the `{ success, data }` envelope in `transformResponse` |
 | `src/store/` | The store, the auth slice (token, kept in `localStorage` under `lm-admin-token`), and typed `useAppDispatch` / `useAppSelector` |
 | `src/router.tsx` | Every route. Signed-in screens go under `RequireAuth` (which sends a visitor without a token to `/login` and back afterwards) and `AdminLayout` |
 | `src/components/AdminLayout.tsx` | The header, the navigation (`NAV`) and sign-out around every signed-in page |
 | `src/pages/` | Screens, one per sidebar entry (`DashboardPage`, `AddProductPage`, `ProductsPage`, `BannersPage`, `ApprovalsPage`, `PartnersPage` for merchants, drivers and farmers, `CultivationPage`), plus `BannerFormPage` (`/banners/new` and `/banners/:bannerId`), `LoginPage` and `NotFoundPage` |
-| Banners | `BannersPage` lists them; `BannerFestivalsPage` (`/banners/festivals`) is the gallery of ready-made festival banners, coming up first, and **Use** opens `/banners/new?festival=<key>` filled in from one. `BannerFormPage`'s **Write with Claude** box sends the request and the form to `POST /api/banners/generate` and fills the form with the draft (Undo in the toast); nothing is saved until **Save**. It needs `ANTHROPIC_API_KEY` on localMart-BE |
+| Banners | `BannersPage` lists them; `BannerFestivalsPage` (`/banners/festivals`) is the gallery of ready-made festival banners, coming up first, and **Use** opens `/banners/new?festival=<key>` filled in from one. `BannerFormPage`'s **Write with Claude** box sends the request and the form to `POST /api/banners/generate` and fills the form with the draft (Undo in the toast); nothing is saved until **Save**. It needs `ANTHROPIC_API_KEY` on localMart-BEE |
 | `src/lib/banner-design.ts`, `src/components/BannerPreview.tsx` | Designed banners (no picture): the themes' colours and each art's icons, mirrored from the customer app so the preview and list thumbnails match the phone. Change them together with CustomerApp's `bannerThemes` and `banner-art.tsx` |
 | `src/components/ui/` | shadcn components. Add more with `npx shadcn@latest add <name>` |

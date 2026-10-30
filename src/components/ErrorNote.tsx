@@ -1,6 +1,6 @@
 import { AlertCircle } from 'lucide-react'
 
-import { isApiError } from '@/api/base-api'
+import { isApiError } from '@/config/apiConfig'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 
 /** A failed request's message: the server's when it sent one. */

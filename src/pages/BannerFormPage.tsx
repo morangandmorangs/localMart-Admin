@@ -3,7 +3,7 @@ import { AlertCircle, ImageIcon, Loader2, Palette, Save, Sparkles, Upload } from
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 
-import { errorMessage } from '@/api/base-api'
+import { errorMessage } from '@/config/apiConfig'
 import {
   useAdminBannerQuery,
   useBannerFestivalsQuery,
@@ -13,7 +13,7 @@ import {
   useUploadBannerImageMutation,
   type Banner,
   type Festival,
-} from '@/api/banners-api'
+} from '@/store/services/bannersApi'
 import BannerPreview from '@/components/BannerPreview'
 import ErrorNote from '@/components/ErrorNote'
 import { Alert, AlertDescription } from '@/components/ui/alert'

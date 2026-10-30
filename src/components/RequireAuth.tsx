@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 
-import { selectToken } from '@/store/auth-slice'
+import { selectToken } from '@/store/slice/authSlice'
 import { useAppSelector } from '@/store/store'
 
 /**

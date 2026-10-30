@@ -1,8 +1,9 @@
-import { adminApi, type Envelope, type PageMeta } from './base-api'
-import type { UploadedImage } from './products-api'
+import type { Envelope, PageMeta } from '@/config/apiConfig'
+import { adminApi } from '@/config/apiSlice'
+import type { UploadedImage } from './productsApi'
 
 /**
- * A banner the apps draw instead of a picture. Keys from localMart-BE's
+ * A banner the apps draw instead of a picture. Keys from localMart-BEE's
  * BANNER_THEMES and BANNER_ARTS (see `@/lib/banner-design`).
  */
 export interface BannerDesign {
@@ -10,7 +11,7 @@ export interface BannerDesign {
   art: string
 }
 
-/** A home-screen banner as localMart-BE returns it: a picture or a design, never both. Unset fields are left out. */
+/** A home-screen banner as localMart-BEE returns it: a picture or a design, never both. Unset fields are left out. */
 export interface Banner {
   id: string
   image?: string
@@ -81,7 +82,7 @@ export interface GenerateBannerRequest {
   draft?: { title?: string; description?: string; offerText?: string; design?: BannerDesign }
 }
 
-/** localMart-BE's cap on one page of banners. */
+/** localMart-BEE's cap on one page of banners. */
 export const MAX_BANNERS = 50
 
 export const bannersApi = adminApi.injectEndpoints({

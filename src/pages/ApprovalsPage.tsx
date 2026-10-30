@@ -2,16 +2,16 @@ import { useState } from 'react'
 import { Check, Info, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 
-import { useMeQuery } from '@/api/auth-api'
-import { errorMessage } from '@/api/base-api'
+import { useMeQuery } from '@/store/services/authApi'
+import { errorMessage } from '@/config/apiConfig'
 import {
   PARTNER_REVIEWERS,
   usePartnersQuery,
   useReviewPartnerMutation,
   type Partner,
   type PartnerKind,
-} from '@/api/partners-api'
-import { usePendingProposalsQuery, useReviewProposalMutation, type Proposal } from '@/api/products-api'
+} from '@/store/services/partnersApi'
+import { usePendingProposalsQuery, useReviewProposalMutation, type Proposal } from '@/store/services/productsApi'
 import DocumentLink from '@/components/DocumentLink'
 import ErrorNote from '@/components/ErrorNote'
 import RejectDialog from '@/components/RejectDialog'
