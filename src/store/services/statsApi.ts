@@ -1,4 +1,5 @@
-import { adminApi, type Envelope } from './base-api'
+import type { Envelope } from '@/config/apiConfig'
+import { adminApi } from '@/config/apiSlice'
 
 /** GET /api/admin/stats/customers */
 export interface CustomerStats {

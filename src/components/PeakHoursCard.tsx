@@ -1,7 +1,7 @@
 import { Clock } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts'
 
-import { usePeakHoursQuery } from '@/api/stats-api'
+import { usePeakHoursQuery } from '@/store/services/statsApi'
 import ErrorNote from '@/components/ErrorNote'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart'

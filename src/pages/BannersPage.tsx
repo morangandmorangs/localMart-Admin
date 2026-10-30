@@ -3,13 +3,13 @@ import { Eye, EyeOff, Loader2, PartyPopper, Pencil, Plus, Trash2 } from 'lucide-
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 
-import { errorMessage } from '@/api/base-api'
+import { errorMessage } from '@/config/apiConfig'
 import {
   useAdminBannersQuery,
   useDeleteBannerMutation,
   useUpdateBannerMutation,
   type Banner,
-} from '@/api/banners-api'
+} from '@/store/services/bannersApi'
 import { BannerThumb } from '@/components/BannerPreview'
 import ErrorNote from '@/components/ErrorNote'
 import { Badge } from '@/components/ui/badge'

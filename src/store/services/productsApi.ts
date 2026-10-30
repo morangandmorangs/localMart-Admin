@@ -1,4 +1,5 @@
-import { adminApi, type Envelope, type PageMeta } from './base-api'
+import type { Envelope, PageMeta } from '@/config/apiConfig'
+import { adminApi } from '@/config/apiSlice'
 
 export const CATEGORIES = [
   { value: 'grocery', label: 'Grocery' },
@@ -22,7 +23,7 @@ export interface SizeInput {
  * sizes each with their own; never both.
  */
 export interface NewProduct {
-  /** Usually left out: localMart-BE then gives the product a unique id. */
+  /** Usually left out: localMart-BEE then gives the product a unique id. */
   productId?: string
   name: string
   image: string
@@ -43,6 +44,26 @@ export interface Seller {
   price?: number
   stockCount?: number
   variants?: { id: string; label: string; price: number; stockCount: number }[]
+}
+
+/**
+ * PATCH /api/products/:productId: only what changes. `null` clears an optional
+ * field. `price`, `stockCount` and `variants` are Local Mart's own (warehouse)
+ * offer; shops set theirs through their listings. Sending `variants` replaces
+ * the whole list.
+ */
+export interface ProductChanges {
+  name?: string
+  image?: string
+  subCategory?: string
+  pack?: string | null
+  origin?: string | null
+  useFor?: string | null
+  price?: number | null
+  stockCount?: number | null
+  variants?: SizeInput[]
+  /** False retires the product: no seller can sell it and shoppers stop seeing it. */
+  isActive?: boolean
 }
 
 /** A product as GET /api/products returns it (the fields this app reads). */
@@ -102,6 +123,21 @@ export const productsApi = adminApi.injectEndpoints({
       transformResponse: (reply: Envelope<Product>) => reply.data,
       invalidatesTags: ['Catalog'],
     }),
+    updateProduct: build.mutation<Product, { productId: string; changes: ProductChanges }>({
+      query: ({ productId, changes }) => ({
+        url: `/products/${encodeURIComponent(productId)}`,
+        method: 'PATCH',
+        body: changes,
+      }),
+      transformResponse: (reply: Envelope<Product>) => reply.data,
+      invalidatesTags: ['Catalog'],
+    }),
+    /** Retires rather than deletes: orders and listings still point at the product. */
+    retireProduct: build.mutation<{ id: string; isActive: boolean }, string>({
+      query: (productId) => ({ url: `/products/${encodeURIComponent(productId)}`, method: 'DELETE' }),
+      transformResponse: (reply: Envelope<{ id: string; isActive: boolean }>) => reply.data,
+      invalidatesTags: ['Catalog'],
+    }),
     /** Hosts images on Cloudinary; the returned `url` goes in a product's `image`. */
     uploadProductImages: build.mutation<UploadedImage[], File[]>({
       query: (files) => {
@@ -110,6 +146,11 @@ export const productsApi = adminApi.injectEndpoints({
         return { url: '/products/images', method: 'POST', body }
       },
       transformResponse: (reply: Envelope<UploadedImage[]>) => reply.data,
+    }),
+    /** Removes a hosted image that no product uses (an upload that wasn't picked). */
+    deleteProductImage: build.mutation<null, string>({
+      query: (publicId) => ({ url: '/products/images', method: 'DELETE', params: { publicId } }),
+      transformResponse: (reply: Envelope<null>) => reply.data,
     }),
     pendingProposals: build.query<{ proposals: Proposal[]; meta?: PageMeta }, void>({
       query: () => ({ url: '/products/admin/proposals', params: { status: 'pending' } }),
@@ -131,6 +172,9 @@ export const productsApi = adminApi.injectEndpoints({
 export const {
   useCatalogProductsQuery,
   useCreateProductMutation,
+  useDeleteProductImageMutation,
+  useRetireProductMutation,
+  useUpdateProductMutation,
   usePendingProposalsQuery,
   useReviewProposalMutation,
   useUploadProductImagesMutation,

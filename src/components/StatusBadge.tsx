@@ -1,4 +1,4 @@
-import { PROFILE_STATUSES, type ProfileStatus } from '@/api/partners-api'
+import { PROFILE_STATUSES, type ProfileStatus } from '@/store/services/partnersApi'
 import { Badge } from '@/components/ui/badge'
 
 const VARIANT: Record<ProfileStatus, 'default' | 'secondary' | 'outline' | 'destructive'> = {

@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { ClipboardCheck, Package, TrendingDown, TrendingUp, Users } from 'lucide-react'
 
-import { useCatalogStatusQuery, usePendingProposalCountQuery } from '@/api/catalog-api'
-import { useCustomerStatsQuery } from '@/api/stats-api'
+import { useCatalogStatusQuery, usePendingProposalCountQuery } from '@/store/services/catalogApi'
+import { useCustomerStatsQuery } from '@/store/services/statsApi'
 import AppDownloadsCard from '@/components/AppDownloadsCard'
 import ErrorNote from '@/components/ErrorNote'
 import PeakHoursCard from '@/components/PeakHoursCard'
@@ -29,7 +29,7 @@ const Stat = ({ label, value }: { label: string; value: ReactNode }) => (
   </div>
 )
 
-/** The signed-in home: live figures from localMart-BE. */
+/** The signed-in home: live figures from localMart-BEE. */
 export default function DashboardPage() {
   const catalog = useCatalogStatusQuery()
   const proposals = usePendingProposalCountQuery()

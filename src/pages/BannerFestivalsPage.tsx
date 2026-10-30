@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowLeft, Search } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-import { useBannerFestivalsQuery, type Festival } from '@/api/banners-api'
+import { useBannerFestivalsQuery, type Festival } from '@/store/services/bannersApi'
 import BannerPreview from '@/components/BannerPreview'
 import ErrorNote from '@/components/ErrorNote'
 import { Badge } from '@/components/ui/badge'

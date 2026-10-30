@@ -1,7 +1,7 @@
 import { Download } from 'lucide-react'
 import { Pie, PieChart } from 'recharts'
 
-import { useAppDownloads } from '@/api/downloads'
+import { useAppDownloads } from '@/store/services/downloads'
 import MockBadge from '@/components/MockBadge'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart'

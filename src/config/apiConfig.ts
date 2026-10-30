@@ -1,15 +1,14 @@
 import {
-  createApi,
   fetchBaseQuery,
   type BaseQueryFn,
   type FetchArgs,
   type FetchBaseQueryError,
 } from '@reduxjs/toolkit/query/react'
 
-import { selectToken, signedOut } from '@/store/auth-slice'
+import { selectToken, signedOut } from '@/store/slice/authSlice'
 import type { RootState } from '@/store/store'
 
-/** localMart-BE's success reply. Lists add `meta` (page, limit, total, totalPages). */
+/** localMart-BEE's success reply. Lists add `meta` (page, limit, total, totalPages). */
 export interface Envelope<T> {
   success: true
   data: T
@@ -28,7 +27,7 @@ export interface PageMeta {
 export interface ApiError {
   status: FetchBaseQueryError['status']
   message: string
-  /** localMart-BE's error code, e.g. VALIDATION_FAILED, TOKEN_EXPIRED. */
+  /** localMart-BEE's error code, e.g. VALIDATION_FAILED, TOKEN_EXPIRED. */
   code?: string
   /** Quote this when reporting a server error: it finds the request in the logs. */
   requestId?: string
@@ -59,12 +58,12 @@ const rawBaseQuery = fetchBaseQuery({
 })
 
 /**
- * Calls localMart-BE and turns its error envelope
+ * Calls localMart-BEE and turns its error envelope
  * (`{ success: false, message, code, requestId }`) into an ApiError. A 401
  * while signed in means the token expired or the account was disabled, so
  * the admin is signed out.
  */
-const baseQuery: BaseQueryFn<string | FetchArgs, unknown, ApiError> = async (
+export const baseQuery: BaseQueryFn<string | FetchArgs, unknown, ApiError> = async (
   args,
   api,
   extraOptions,
@@ -86,24 +85,13 @@ const baseQuery: BaseQueryFn<string | FetchArgs, unknown, ApiError> = async (
       message:
         field(body, 'message') ??
         (status === 'FETCH_ERROR'
-          ? "Can't reach localMart-BE. Is the gateway running?"
+          ? "Can't reach localMart-BEE. Is the gateway running?"
           : `Request failed (${status})`),
       ...(code ? { code } : {}),
       ...(requestId ? { requestId } : {}),
     },
   }
 }
-
-/**
- * The one RTK Query API for localMart-BE. Feature files add their endpoints
- * with `adminApi.injectEndpoints`, so this file stays small.
- */
-export const adminApi = createApi({
-  reducerPath: 'adminApi',
-  baseQuery,
-  tagTypes: ['Me', 'Catalog', 'Proposals', 'Partners', 'Banners'],
-  endpoints: () => ({}),
-})
 
 /** What to tell the admin when a call failed. */
 export const errorMessage = (error: unknown): string =>

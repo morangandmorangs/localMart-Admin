@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Check, Info, X } from 'lucide-react'
 import { toast } from 'sonner'
 
-import { useMeQuery } from '@/api/auth-api'
-import { errorMessage } from '@/api/base-api'
+import { useMeQuery } from '@/store/services/authApi'
+import { errorMessage } from '@/config/apiConfig'
 import {
   PARTNER_REVIEWERS,
   PROFILE_STATUSES,
@@ -12,7 +12,7 @@ import {
   type Partner,
   type PartnerKind,
   type ProfileStatus,
-} from '@/api/partners-api'
+} from '@/store/services/partnersApi'
 import DocumentLink from '@/components/DocumentLink'
 import ErrorNote from '@/components/ErrorNote'
 import RejectDialog from '@/components/RejectDialog'
@@ -68,7 +68,7 @@ export default function PartnersPage({ kind }: { kind: PartnerKind }) {
   const land = showLand && data ? totalLand(data) : undefined
 
   // Done approves (the documents are correct); ✗ rejects with a reason the
-  // merchant or driver sees. localMart-BE lets only these designations decide.
+  // merchant or driver sees. localMart-BEE lets only these designations decide.
   const me = useMeQuery()
   const canReview = PARTNER_REVIEWERS.includes(me.data?.designation ?? '')
   const [review, { isLoading: saving }] = useReviewPartnerMutation()

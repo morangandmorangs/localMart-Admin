@@ -1,37 +1,72 @@
-import { configureStore, createListenerMiddleware, isAnyOf } from '@reduxjs/toolkit'
+import { combineReducers, configureStore, createListenerMiddleware } from '@reduxjs/toolkit'
 import { setupListeners } from '@reduxjs/toolkit/query'
 import { useDispatch, useSelector } from 'react-redux'
+import {
+  FLUSH,
+  PAUSE,
+  PERSIST,
+  persistReducer,
+  persistStore,
+  PURGE,
+  REGISTER,
+  REHYDRATE,
+} from 'redux-persist'
+import idbStorageModule from 'redux-persist-indexeddb-storage'
 
-import { adminApi } from '@/api/base-api'
-import authReducer, { TOKEN_KEY, signedIn, signedOut } from './auth-slice'
+import { adminApi } from '@/config/apiSlice'
+
+import authReducer, { signedOut } from './slice/authSlice'
+
+// The package is CommonJS (`exports.default`); Vite's pre-bundle can hand back the whole exports
+// object as the default import, so unwrap it.
+type CreateIdbStorage = typeof idbStorageModule
+const createIdbStorage: CreateIdbStorage =
+  (idbStorageModule as unknown as { default?: CreateIdbStorage }).default ?? idbStorageModule
 
 const listener = createListenerMiddleware()
 
-// The token outlives a reload. Signing out also drops every cached reply,
-// so the next admin never sees the last one's data.
+// Signing out drops every cached reply, so the next admin never sees the last one's data.
 listener.startListening({
-  matcher: isAnyOf(signedIn, signedOut),
-  effect: (action, api) => {
-    if (signedIn.match(action)) {
-      localStorage.setItem(TOKEN_KEY, action.payload)
-      return
-    }
-    localStorage.removeItem(TOKEN_KEY)
+  actionCreator: signedOut,
+  effect: (_action, api) => {
     api.dispatch(adminApi.util.resetApiState())
   },
 })
 
+// IndexedDB storage for redux-persist: the token outlives a reload.
+const idbStorage = createIdbStorage('localmart-admin')
+
+const persistConfig = {
+  key: 'root',
+  version: 1,
+  storage: idbStorage,
+  whitelist: ['auth'],
+  blacklist: [adminApi.reducerPath], // Don't persist API cache
+}
+
+const rootReducer = combineReducers({
+  auth: authReducer,
+  [adminApi.reducerPath]: adminApi.reducer,
+})
+
+const persistedReducer = persistReducer(persistConfig, rootReducer)
+
 export const store = configureStore({
-  reducer: {
-    auth: authReducer,
-    [adminApi.reducerPath]: adminApi.reducer,
-  },
+  reducer: persistedReducer,
   middleware: (getDefault) =>
-    getDefault().prepend(listener.middleware).concat(adminApi.middleware),
+    getDefault({
+      serializableCheck: {
+        ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
+      },
+    })
+      .prepend(listener.middleware)
+      .concat(adminApi.middleware),
 })
 
 // Refetches on window focus and reconnect, for queries that ask for it.
 setupListeners(store.dispatch)
+
+export const persistor = persistStore(store)
 
 export type RootState = ReturnType<typeof store.getState>
 export type AppDispatch = typeof store.dispatch

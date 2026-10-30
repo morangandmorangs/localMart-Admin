@@ -52,7 +52,7 @@ import {
 
 /**
  * The choices for a banner drawn in code (no picture). The keys are
- * localMart-BE's BANNER_THEMES and BANNER_ARTS; the colours and icons mirror
+ * localMart-BEE's BANNER_THEMES and BANNER_ARTS; the colours and icons mirror
  * the customer app's `bannerThemes` (src/constants/tokens.ts) and `ARTS`
  * (src/components/home/banner-art.tsx), so the preview matches the phone.
  */
