@@ -23,7 +23,7 @@ export interface SizeInput {
  * sizes each with their own; never both.
  */
 export interface NewProduct {
-  /** Usually left out: localMart-BEE then gives the product a unique id. */
+  /** Usually left out: localMart-BE then gives the product a unique id. */
   productId?: string
   name: string
   image: string
@@ -118,6 +118,12 @@ export const productsApi = adminApi.injectEndpoints({
       transformResponse: (reply: Envelope<Product[]>) => ({ products: reply.data, meta: reply.meta }),
       providesTags: ['Catalog'],
     }),
+    /** GET /api/products/admin/catalog: every product on sale, out-of-stock ones too, which the shoppers' list hides. */
+    adminCatalog: build.query<{ products: Product[]; meta?: PageMeta }, ProductListArgs | void>({
+      query: (args) => ({ url: '/products/admin/catalog', params: { limit: 24, ...args } }),
+      transformResponse: (reply: Envelope<Product[]>) => ({ products: reply.data, meta: reply.meta }),
+      providesTags: ['Catalog'],
+    }),
     createProduct: build.mutation<Product, NewProduct>({
       query: (body) => ({ url: '/products', method: 'POST', body }),
       transformResponse: (reply: Envelope<Product>) => reply.data,
@@ -170,6 +176,7 @@ export const productsApi = adminApi.injectEndpoints({
 })
 
 export const {
+  useAdminCatalogQuery,
   useCatalogProductsQuery,
   useCreateProductMutation,
   useDeleteProductImageMutation,

@@ -16,17 +16,27 @@ export interface AuthState {
   /** The bearer token from POST /api/admin/auth/login; null when signed out. */
   token: string | null
   admin: AuthAdmin | null
+  /**
+   * "Remember me" on the login form. False: the sign-in ends when the browser
+   * closes (see lib/session.ts). Sessions persisted before this field existed
+   * lack it and count as remembered.
+   */
+  remember: boolean
 }
 
-const initialState: AuthState = { token: null, admin: null }
+const initialState: AuthState = { token: null, admin: null, remember: true }
 
 const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
-    setCredentials: (state, action: PayloadAction<{ token: string; admin: AuthAdmin }>) => {
+    setCredentials: (
+      state,
+      action: PayloadAction<{ token: string; admin: AuthAdmin; remember?: boolean }>,
+    ) => {
       state.token = action.payload.token
       state.admin = action.payload.admin
+      state.remember = action.payload.remember ?? true
     },
     updateAdmin: (state, action: PayloadAction<Partial<AuthAdmin>>) => {
       if (state.admin) Object.assign(state.admin, action.payload)
@@ -34,6 +44,7 @@ const authSlice = createSlice({
     signedOut: (state) => {
       state.token = null
       state.admin = null
+      state.remember = true
     },
   },
 })

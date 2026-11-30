@@ -1,5 +1,5 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react'
-import { AlertCircle, ImageIcon, Loader2, Palette, Save, Sparkles, Upload } from 'lucide-react'
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { AlertCircle, ImageIcon, Loader2, Palette, RotateCcw, Save, Sparkles, Upload } from 'lucide-react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 
@@ -24,7 +24,9 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
-import { BANNER_ARTS, BANNER_THEMES } from '@/lib/banner-design'
+import { BANNER_ARTS, BANNER_THEMES, themeOf } from '@/lib/banner-design'
+import { contrastRatio, pictureBannerLook, readPictureColour } from '@/lib/picture-colour'
+import { safeHttpUrl } from '@/lib/url'
 
 /** A banner shows a picture, or a design the apps draw in code when there is no picture. */
 type Look = 'picture' | 'design'
@@ -37,6 +39,10 @@ const EMPTY = {
   title: '',
   description: '',
   offerText: '',
+  /** The admin's own colours, "#RRGGBB"; empty is automatic. */
+  titleColor: '',
+  descriptionColor: '',
+  buttonColor: '',
   position: '0',
   isActive: true,
 }
@@ -52,6 +58,9 @@ const draftOf = (banner: Banner): Draft => ({
   title: banner.title,
   description: banner.description ?? '',
   offerText: banner.offerText ?? '',
+  titleColor: banner.titleColor ?? '',
+  descriptionColor: banner.descriptionColor ?? '',
+  buttonColor: banner.buttonColor ?? '',
   position: String(banner.position),
   isActive: banner.isActive,
 })
@@ -105,6 +114,32 @@ function BannerForm({ banner, festival }: { banner?: Banner; festival?: Festival
   const [uploadImage, { isLoading: uploading }] = useUploadBannerImageMutation()
   const [generate, { isLoading: generating }] = useGenerateBannerMutation()
   const saving = creating || updating
+  // The picture's colour, read whenever the picture changes (uploaded or pasted).
+  const [color, setColor] = useState(banner?.color ?? '')
+  const [readingColour, setReadingColour] = useState(false)
+  const pictureUrl = form.look === 'picture' ? safeHttpUrl(form.image.trim()) : undefined
+  // The automatic colours the admin's own replace: the design's theme, or ones picked for the picture's colour.
+  const theme = form.look === 'design' ? themeOf(form.theme) : undefined
+  const autoLook = theme ? { ...theme, inkMuted: theme.ink } : pictureBannerLook(color || undefined)
+
+  useEffect(() => {
+    if (!pictureUrl) return
+    let current = true
+    setReadingColour(true)
+    // Waits for the admin to stop typing a URL.
+    const timer = setTimeout(() => {
+      readPictureColour(pictureUrl).then((read) => {
+        if (!current) return
+        setColor(read ?? '')
+        setReadingColour(false)
+      })
+    }, 300)
+    return () => {
+      current = false
+      clearTimeout(timer)
+      setReadingColour(false)
+    }
+  }, [pictureUrl])
 
   const field = (name: TextField) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [name]: e.target.value }))
@@ -178,17 +213,24 @@ function BannerForm({ banner, festival }: { banner?: Banner; festival?: Festival
           id: banner.id,
           ...fields,
           image: designed ? null : form.image.trim(),
+          color: designed ? null : color || null,
           design: designed ? design : null,
           description: description || null,
           offerText: offerText || null,
+          titleColor: form.titleColor || null,
+          descriptionColor: form.descriptionColor || null,
+          buttonColor: form.buttonColor || null,
         }).unwrap()
         toast.success(`${fields.title} saved`)
       } else {
         await create({
           ...fields,
-          ...(designed ? { design } : { image: form.image.trim() }),
+          ...(designed ? { design } : { image: form.image.trim(), ...(color ? { color } : {}) }),
           ...(description ? { description } : {}),
           ...(offerText ? { offerText } : {}),
+          ...(form.titleColor ? { titleColor: form.titleColor } : {}),
+          ...(form.descriptionColor ? { descriptionColor: form.descriptionColor } : {}),
+          ...(form.buttonColor ? { buttonColor: form.buttonColor } : {}),
         }).unwrap()
         toast.success(`${fields.title} added`, {
           description: fields.isActive ? 'Live on the customer app.' : 'Hidden until you show it.',
@@ -254,7 +296,25 @@ function BannerForm({ banner, festival }: { banner?: Banner; festival?: Festival
                 </Button>
                 <input id="image-file" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={onPickImage} />
               </div>
-              <p className="text-xs text-muted-foreground">JPG, PNG or WebP under 5 MB. Use a wide picture (2:1 or wider) with the subject on the right: the text sits over its left side.</p>
+              <p className="text-xs text-muted-foreground">JPG, PNG or WebP under 5 MB, best 1200 × 600 px (2:1). Put the subject on the right and keep the left side plain: the text sits straight on it.</p>
+              {pictureUrl && (
+                <p className="flex items-center gap-2 text-xs text-muted-foreground" aria-live="polite">
+                  {readingColour ? (
+                    <>
+                      <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                      Reading the picture&apos;s colour…
+                    </>
+                  ) : color ? (
+                    <>
+                      <span className="size-4 rounded-full border" style={{ background: color }} aria-hidden />
+                      Colour {color}, from the left of the picture. The text colours are picked to read on it, and
+                      the app&apos;s category tiles take it while the banner shows.
+                    </>
+                  ) : (
+                    "Couldn't read this picture's colour (its host doesn't allow it), so the banner uses cream. Upload the picture instead."
+                  )}
+                </p>
+              )}
             </div>
           ) : (
             <>
@@ -349,6 +409,38 @@ function BannerForm({ banner, festival }: { banner?: Banner; festival?: Festival
             />
             <p className="text-xs text-muted-foreground">Lower shows first.</p>
           </div>
+          <div className="grid gap-2 sm:col-span-2">
+            <Label id="colours-label">Text and button colours</Label>
+            <div role="group" aria-labelledby="colours-label" className="grid gap-3 sm:grid-cols-3">
+              <ColourField
+                id="titleColor"
+                label="Title"
+                value={form.titleColor}
+                automatic={autoLook.ink}
+                background={autoLook.background}
+                onChange={(titleColor) => setForm((f) => ({ ...f, titleColor }))}
+              />
+              <ColourField
+                id="descriptionColor"
+                label="Description"
+                value={form.descriptionColor}
+                automatic={autoLook.inkMuted}
+                background={autoLook.background}
+                onChange={(descriptionColor) => setForm((f) => ({ ...f, descriptionColor }))}
+              />
+              <ColourField
+                id="buttonColor"
+                label="Shop Now button"
+                value={form.buttonColor}
+                automatic={autoLook.button}
+                onChange={(buttonColor) => setForm((f) => ({ ...f, buttonColor }))}
+              />
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Automatic colours are picked to read on the {form.look === 'design' ? "design's colour" : 'picture'}. The
+              button&apos;s label turns dark or white to suit the button.
+            </p>
+          </div>
           <Label className="flex items-center gap-2 font-normal sm:col-span-2">
             <Checkbox
               checked={form.isActive}
@@ -411,10 +503,13 @@ function BannerForm({ banner, festival }: { banner?: Banner; festival?: Festival
               banner={{
                 ...(form.look === 'design'
                   ? { design: { theme: form.theme, art: form.art } }
-                  : { image: form.image.trim() }),
+                  : { image: form.image.trim(), color: color || undefined }),
                 title: form.title,
                 description: form.description.trim() || undefined,
                 offerText: form.offerText.trim() || undefined,
+                titleColor: form.titleColor || undefined,
+                descriptionColor: form.descriptionColor || undefined,
+                buttonColor: form.buttonColor || undefined,
               }}
             />
           </CardContent>
@@ -429,12 +524,62 @@ function BannerForm({ banner, festival }: { banner?: Banner; festival?: Festival
           <Button type="button" variant="outline" onClick={() => navigate('/banners')} disabled={saving}>
             Cancel
           </Button>
-          <Button type="submit" disabled={saving || uploading || generating}>
+          <Button type="submit" disabled={saving || uploading || generating || readingColour}>
             {saving ? <Loader2 className="animate-spin" aria-hidden /> : <Save aria-hidden />}
             {banner ? 'Save' : 'Add banner'}
           </Button>
         </div>
       </div>
     </form>
+  )
+}
+
+/**
+ * One of the banner's own colours: a picker that starts from the automatic
+ * colour, and Reset to go back to it. With a `background`, warns when text in
+ * the chosen colour would be hard to read on it (under 4.5:1).
+ */
+function ColourField({
+  id,
+  label,
+  value,
+  automatic,
+  background,
+  onChange,
+}: {
+  id: string
+  label: string
+  /** "#RRGGBB", or empty for automatic. */
+  value: string
+  automatic: string
+  background?: string
+  onChange: (value: string) => void
+}) {
+  const ratio = value && background ? contrastRatio(value, background) : undefined
+  return (
+    <div className="grid content-start gap-1.5">
+      <Label htmlFor={id} className="text-xs font-normal text-muted-foreground">
+        {label}
+      </Label>
+      <div className="flex items-center gap-2">
+        <input
+          id={id}
+          type="color"
+          value={(value || automatic).toLowerCase()}
+          onChange={(e) => onChange(e.target.value.toUpperCase())}
+          className="h-8 w-11 shrink-0 cursor-pointer rounded-md border bg-transparent p-0.5"
+        />
+        <span className="font-mono text-xs">{value || 'Automatic'}</span>
+        {value && (
+          <Button type="button" variant="ghost" size="xs" onClick={() => onChange('')} aria-label={`Reset ${label} to automatic`}>
+            <RotateCcw aria-hidden />
+            Reset
+          </Button>
+        )}
+      </div>
+      {ratio !== undefined && ratio < 4.5 && (
+        <p className="text-xs text-destructive">Hard to read on this banner ({ratio.toFixed(1)}:1).</p>
+      )}
+    </div>
   )
 }

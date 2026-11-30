@@ -68,7 +68,7 @@ export default function PartnersPage({ kind }: { kind: PartnerKind }) {
   const land = showLand && data ? totalLand(data) : undefined
 
   // Done approves (the documents are correct); ✗ rejects with a reason the
-  // merchant or driver sees. localMart-BEE lets only these designations decide.
+  // merchant or driver sees. localMart-BE lets only these designations decide.
   const me = useMeQuery()
   const canReview = PARTNER_REVIEWERS.includes(me.data?.designation ?? '')
   const [review, { isLoading: saving }] = useReviewPartnerMutation()

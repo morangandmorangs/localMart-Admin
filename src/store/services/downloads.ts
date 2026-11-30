@@ -8,7 +8,7 @@ export interface AppDownloads {
 
 /**
  * Placeholder numbers. Install counts live in Google Play Console and App
- * Store Connect, which localMart-BEE doesn't read yet. When it does, make this
+ * Store Connect, which localMart-BE doesn't read yet. When it does, make this
  * an RTK Query endpoint in stats-api.ts that returns the same shape with
  * `isMock: false`, and the card needs no change.
  */

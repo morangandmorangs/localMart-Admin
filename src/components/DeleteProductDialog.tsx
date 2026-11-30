@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/dialog'
 
 /**
- * Confirms removing a product. localMart-BEE retires it rather than erasing the
+ * Confirms removing a product. localMart-BE retires it rather than erasing the
  * row, since orders and shop listings still point at it: shoppers and shops
  * stop seeing it, and it can be brought back with `isActive: true`.
  */

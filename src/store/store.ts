@@ -14,6 +14,7 @@ import {
 import idbStorageModule from 'redux-persist-indexeddb-storage'
 
 import { adminApi } from '@/config/apiSlice'
+import { hasBrowserSession } from '@/lib/session'
 
 import authReducer, { signedOut } from './slice/authSlice'
 
@@ -67,6 +68,17 @@ export const store = configureStore({
 setupListeners(store.dispatch)
 
 export const persistor = persistStore(store)
+
+/**
+ * Runs once the saved state is back, before any page renders: a sign-in made
+ * without "Remember me" ends when the browser closes, so drop it if this is a
+ * new browser session. `=== false` keeps sessions saved before the field
+ * existed.
+ */
+export const endForgottenSession = () => {
+  const { token, remember } = store.getState().auth
+  if (token && remember === false && !hasBrowserSession()) store.dispatch(signedOut())
+}
 
 export type RootState = ReturnType<typeof store.getState>
 export type AppDispatch = typeof store.dispatch

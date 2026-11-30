@@ -51,52 +51,51 @@
 }
 
 /*
- * Local Mart admin palette: one dark theme.
- *   #000000 page background   #F5EBDD text
- *   #262626 dark-grey-800 cards, outlined in #166534 dark green
- *   #166534 dark-green-800: primary actions and the brand
- *   #262626 dark-grey-800: the active sidebar item and secondary actions
- * Text pairs are checked for contrast on both black and the grey cards
- * (at least 4.5:1): muted text, links and the error colour are light tints
- * because the darker ones disappear on dark grey. Primary buttons carry cream text
- * (about 7:1 on the green). Focus rings are cream: the green on the grey
- * is only 1.5:1.
+ * Local Mart admin palette (from the dashboard mockup): deep green with lime.
+ *   #061011 page background   #F2F5F4 text
+ *   #0E2218 cards, outlined in #264436
+ *   #8CEF5A lime: primary actions and the brand, with #04170F text on it
+ *   #021514 sidebar, its active item #285326
+ * Contrast (at least 4.5:1): muted text #A5B1AD is about 7.5:1 on the cards,
+ * lime about 11:1, the button text about 12:1 on lime, and the sidebar's
+ * text about 8:1 on the active item. The error colour is a light tint
+ * because a dark red disappears on dark green.
  */
 :root {
-    --background: #000000;
-    --foreground: #F5EBDD;
-    --card: #262626;
-    --card-foreground: #F5EBDD;
-    --card-border: #166534;
-    --popover: #1E1717;
-    --popover-foreground: #F5EBDD;
-    --primary: #166534;
-    --primary-foreground: #F5EBDD;
-    --secondary: #262626;
-    --secondary-foreground: #F5EBDD;
-    --muted: #262626;
-    --muted-foreground: #E6DACA;
-    --accent: #262626;
-    --accent-foreground: #F5EBDD;
-    --destructive: #FFD1CC;
-    --border: #404040;
-    --input: #000000;
-    --ring: #F5EBDD;
-    --link: #E6DACA;
-    --chart-1: #166534;
-    --chart-2: #737373;
-    --chart-3: #F5EBDD;
-    --chart-4: #D4D4D4;
-    --chart-5: #E6DACA;
+    --background: #061011;
+    --foreground: #F2F5F4;
+    --card: #0E2218;
+    --card-foreground: #F2F5F4;
+    --card-border: #264436;
+    --popover: #0B1C17;
+    --popover-foreground: #F2F5F4;
+    --primary: #8CEF5A;
+    --primary-foreground: #04170F;
+    --secondary: #18352A;
+    --secondary-foreground: #F2F5F4;
+    --muted: #132824;
+    --muted-foreground: #A5B1AD;
+    --accent: #1B3026;
+    --accent-foreground: #F2F5F4;
+    --destructive: #FFB4A8;
+    --border: #264436;
+    --input: #335247;
+    --ring: #8CEF5A;
+    --link: #B5F663;
+    --chart-1: #8CEF5A;
+    --chart-2: #3FB37F;
+    --chart-3: #2E7D4F;
+    --chart-4: #2DD4BF;
+    --chart-5: #A5B1AD;
     --radius: 0.625rem;
-    --sidebar: #110D0D;
-    --sidebar-foreground: #F5EBDD;
-    --sidebar-primary: #166534;
-    --sidebar-primary-foreground: #F5EBDD;
-    --sidebar-accent: #262626;
-    --sidebar-accent-foreground: #F5EBDD;
-    --sidebar-border: #2A2121;
-    --sidebar-ring: #F5EBDD;
+    --sidebar: #021514;
+    --sidebar-foreground: #F2F5F4;
+    --sidebar-primary: #8CEF5A;
+    --sidebar-primary-foreground: #04170F;
+    --sidebar-accent: #285326;
+    --sidebar-accent-foreground: #F2F5F4;
+    --sidebar-border: #122825;
+    --sidebar-ring: #8CEF5A;
 }
 
 
@@ -111,4 +110,15 @@
     @apply font-sans;
     color-scheme: dark;
     }
+}
+
+/*
+ * The sign-in page's shades, on top of the palette above: a slightly
+ * greener page and card, as in the login mockup.
+ */
+.login-theme {
+    --background: #072318;
+    --card: #062319;
+    --card-border: #1D4437;
+    --border: #1D4437;
 }

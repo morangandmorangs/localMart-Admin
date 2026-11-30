@@ -11,6 +11,8 @@ export type AdminProfile = AuthAdmin
 export interface Credentials {
   email: string
   password: string
+  /** Keep the session after the browser closes. Not sent to the server. */
+  remember?: boolean
 }
 
 export type Session = AdminProfile & { token: string }
@@ -18,13 +20,17 @@ export type Session = AdminProfile & { token: string }
 export const authApi = adminApi.injectEndpoints({
   endpoints: (build) => ({
     login: build.mutation<Session, Credentials>({
-      query: (body) => ({ url: '/admin/auth/login', method: 'POST', body }),
+      query: ({ email, password }) => ({
+        url: '/admin/auth/login',
+        method: 'POST',
+        body: { email, password },
+      }),
       transformResponse: (reply: Envelope<Session>) => reply.data,
-      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+      async onQueryStarted({ remember }, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled
           const { token, ...admin } = data
-          dispatch(setCredentials({ token, admin }))
+          dispatch(setCredentials({ token, admin, remember }))
         } catch (error) {
           console.error('Admin login failed:', error)
         }

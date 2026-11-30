@@ -7,12 +7,12 @@ import { PersistGate } from 'redux-persist/integration/react'
 import { Toaster } from '@/components/ui/sonner'
 import './index.css'
 import { router } from './router'
-import { persistor, store } from './store/store'
+import { endForgottenSession, persistor, store } from './store/store'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Provider store={store}>
-      <PersistGate loading={null} persistor={persistor}>
+      <PersistGate loading={null} persistor={persistor} onBeforeLift={endForgottenSession}>
         <RouterProvider router={router} />
         <Toaster position="top-right" theme="dark" />
       </PersistGate>
