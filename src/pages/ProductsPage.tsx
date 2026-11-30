@@ -1,38 +1,74 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Loader2, Pencil, Trash2 } from 'lucide-react'
 
 import { errorMessage } from '@/config/apiConfig'
-import { useCatalogProductsQuery, type Product } from '@/store/services/productsApi'
+import { CATEGORIES, useAdminCatalogQuery, type Category, type Product } from '@/store/services/productsApi'
 import DeleteProductDialog from '@/components/DeleteProductDialog'
 import EditProductDialog from '@/components/EditProductDialog'
 import ProductCard from '@/components/ProductCard'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 const STEP = 24
-/** localMart-BEE's cap on one page of GET /api/products. */
+/** localMart-BE's cap on one page of the catalogue. */
 const MAX_LIMIT = 100
 
-/** Every catalogue product, drawn as the customer app shows it (GET /api/products), with an edit form for details, price and stock. */
+const SHORT_LABEL: Record<Category, string> = {
+  grocery: 'Grocery',
+  'livestock-vegetables': 'Fresh',
+  medicine: 'Medicine',
+  food: 'Food',
+}
+
+const isCategory = (value: string | null): value is Category => CATEGORIES.some((c) => c.value === value)
+
+/**
+ * Every catalogue product, out-of-stock ones too (GET /api/products/admin/catalog), drawn as the
+ * customer app shows it, with an edit form for details, price and stock. `?category=grocery`
+ * opens one aisle.
+ */
 export default function ProductsPage() {
+  const [params, setParams] = useSearchParams()
+  const raw = params.get('category')
+  const category = isCategory(raw) ? raw : undefined
   const [limit, setLimit] = useState(STEP)
   const [editing, setEditing] = useState<Product | null>(null)
   const [deleting, setDeleting] = useState<Product | null>(null)
-  const { data, isLoading, isFetching, error } = useCatalogProductsQuery({ limit })
+  const { data, isLoading, isFetching, error } = useAdminCatalogQuery({ limit, category })
   const shown = data?.products.length ?? 0
   const total = data?.meta?.total ?? shown
   const canLoadMore = shown < total && limit < MAX_LIMIT
+  const noun = category ? `${SHORT_LABEL[category].toLowerCase()} products` : 'products'
+
+  const pick = (value: string) => {
+    setLimit(STEP)
+    setParams(isCategory(value) ? { category: value } : {}, { replace: true })
+  }
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Products</CardTitle>
         <CardDescription>
-          {data ? `${shown} of ${total} products, as shoppers see them.` : 'Products shoppers can see.'}
+          {data
+            ? `${shown} of ${total} ${noun}, in stock or not. Shops pick from these in the merchant app.`
+            : 'Every product in the catalogue, in stock or not.'}
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
+        <Tabs value={category ?? 'all'} onValueChange={(value) => pick(String(value))}>
+          <TabsList>
+            <TabsTrigger value="all">All</TabsTrigger>
+            {CATEGORIES.map((c) => (
+              <TabsTrigger key={c.value} value={c.value}>
+                {SHORT_LABEL[c.value]}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
         {isLoading ? (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {Array.from({ length: 8 }, (_, i) => (
@@ -58,7 +94,7 @@ export default function ProductsPage() {
             ))}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">No products yet.</p>
+          <p className="text-sm text-muted-foreground">No {noun} yet.</p>
         )}
         {canLoadMore && (
           <Button

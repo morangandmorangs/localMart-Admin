@@ -4,7 +4,7 @@ const rupees = new Intl.NumberFormat('en-IN', {
   maximumFractionDigits: 2,
 })
 
-/** "₹249.50". Amounts from localMart-BEE are rupees. */
+/** "₹249.50". Amounts from localMart-BE are rupees. */
 export const formatRupees = (amount: number): string => rupees.format(amount)
 
 const DAY_MONTH_YEAR = { day: '2-digit', month: '2-digit', year: 'numeric' } as const

@@ -143,7 +143,7 @@ export default function AddProductPage() {
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
-    // No productId: localMart-BEE gives the product a unique one.
+    // No productId: localMart-BE gives the product a unique one.
     const product: NewProduct = {
       name: form.name.trim(),
       image: form.image.trim(),
@@ -206,7 +206,7 @@ export default function AddProductPage() {
         }),
   };
 
-  // The saved product, fetched back from localMart-BEE: what the customer app and web list.
+  // The saved product, fetched back from localMart-BE: what the customer app and web list.
   // Until one is saved, the draft stands in as a demo.
   const live = savedId
     ? catalogue?.products.find((p) => p.id === savedId)

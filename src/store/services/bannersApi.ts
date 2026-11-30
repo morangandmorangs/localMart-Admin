@@ -3,7 +3,7 @@ import { adminApi } from '@/config/apiSlice'
 import type { UploadedImage } from './productsApi'
 
 /**
- * A banner the apps draw instead of a picture. Keys from localMart-BEE's
+ * A banner the apps draw instead of a picture. Keys from localMart-BE's
  * BANNER_THEMES and BANNER_ARTS (see `@/lib/banner-design`).
  */
 export interface BannerDesign {
@@ -11,14 +11,20 @@ export interface BannerDesign {
   art: string
 }
 
-/** A home-screen banner as localMart-BEE returns it: a picture or a design, never both. Unset fields are left out. */
+/** A home-screen banner as localMart-BE returns it: a picture or a design, never both. Unset fields are left out. */
 export interface Banner {
   id: string
   image?: string
+  /** The picture's colour, "#RRGGBB", read from its left side (`@/lib/picture-colour`). */
+  color?: string
   design?: BannerDesign
   title: string
   description?: string
   offerText?: string
+  /** The admin's own colours, "#RRGGBB"; absent means the apps pick (`withAdminColours`). */
+  titleColor?: string
+  descriptionColor?: string
+  buttonColor?: string
   /** Lower shows first on the customer app. */
   position: number
   /** False while hidden from shoppers. */
@@ -30,10 +36,15 @@ export interface Banner {
 /** POST /api/banners. Exactly one of `image` (an http(s) URL) and `design`. */
 export interface NewBanner {
   image?: string
+  /** Only with `image`. */
+  color?: string
   design?: BannerDesign
   title: string
   description?: string
   offerText?: string
+  titleColor?: string
+  descriptionColor?: string
+  buttonColor?: string
   position?: number
   isActive?: boolean
 }
@@ -45,10 +56,16 @@ export interface NewBanner {
 export interface BannerChanges {
   id: string
   image?: string | null
+  /** A new picture without its colour drops the old picture's; a design has none. */
+  color?: string | null
   design?: BannerDesign | null
   title?: string
   description?: string | null
   offerText?: string | null
+  /** Null puts a colour back to automatic. */
+  titleColor?: string | null
+  descriptionColor?: string | null
+  buttonColor?: string | null
   position?: number
   isActive?: boolean
 }
@@ -82,7 +99,7 @@ export interface GenerateBannerRequest {
   draft?: { title?: string; description?: string; offerText?: string; design?: BannerDesign }
 }
 
-/** localMart-BEE's cap on one page of banners. */
+/** localMart-BE's cap on one page of banners. */
 export const MAX_BANNERS = 50
 
 export const bannersApi = adminApi.injectEndpoints({

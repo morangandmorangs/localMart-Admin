@@ -38,7 +38,7 @@ export interface Partner {
   landUnit?: string
 }
 
-/** Admin designations localMart-BEE lets approve or reject a merchant or driver. */
+/** Admin designations localMart-BE lets approve or reject a merchant or driver. */
 export const PARTNER_REVIEWERS: readonly string[] = ['CEO', 'Super-Admin', 'Manager']
 
 export interface PartnerReview {

@@ -8,7 +8,7 @@ import {
 import { selectToken, signedOut } from '@/store/slice/authSlice'
 import type { RootState } from '@/store/store'
 
-/** localMart-BEE's success reply. Lists add `meta` (page, limit, total, totalPages). */
+/** localMart-BE's success reply. Lists add `meta` (page, limit, total, totalPages). */
 export interface Envelope<T> {
   success: true
   data: T
@@ -27,7 +27,7 @@ export interface PageMeta {
 export interface ApiError {
   status: FetchBaseQueryError['status']
   message: string
-  /** localMart-BEE's error code, e.g. VALIDATION_FAILED, TOKEN_EXPIRED. */
+  /** localMart-BE's error code, e.g. VALIDATION_FAILED, TOKEN_EXPIRED. */
   code?: string
   /** Quote this when reporting a server error: it finds the request in the logs. */
   requestId?: string
@@ -58,7 +58,7 @@ const rawBaseQuery = fetchBaseQuery({
 })
 
 /**
- * Calls localMart-BEE and turns its error envelope
+ * Calls localMart-BE and turns its error envelope
  * (`{ success: false, message, code, requestId }`) into an ApiError. A 401
  * while signed in means the token expired or the account was disabled, so
  * the admin is signed out.
@@ -85,7 +85,7 @@ export const baseQuery: BaseQueryFn<string | FetchArgs, unknown, ApiError> = asy
       message:
         field(body, 'message') ??
         (status === 'FETCH_ERROR'
-          ? "Can't reach localMart-BEE. Is the gateway running?"
+          ? "Can't reach localMart-BE. Is the gateway running?"
           : `Request failed (${status})`),
       ...(code ? { code } : {}),
       ...(requestId ? { requestId } : {}),

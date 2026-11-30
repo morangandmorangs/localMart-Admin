@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart'
 import { Skeleton } from '@/components/ui/skeleton'
 
-const config = { count: { label: 'Customers', color: 'var(--chart-3)' } } satisfies ChartConfig
+const config = { count: { label: 'Customers', color: 'var(--chart-1)' } } satisfies ChartConfig
 
 /** 0 -> "12 AM", 13 -> "1 PM". */
 const hourLabel = (hour: number): string => `${hour % 12 || 12} ${hour < 12 ? 'AM' : 'PM'}`
@@ -18,10 +18,10 @@ export default function PeakHoursCard() {
   const total = data?.hours.reduce((sum, h) => sum + h.count, 0) ?? 0
 
   return (
-    <Card className="md:col-span-2">
+    <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Clock className="size-4" aria-hidden />
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <Clock className="size-5 text-primary" aria-hidden />
           Peak time
         </CardTitle>
         <CardDescription>

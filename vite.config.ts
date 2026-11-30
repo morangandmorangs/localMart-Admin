@@ -10,12 +10,12 @@ export default defineConfig({
     alias: { '@': path.resolve(import.meta.dirname, './src') },
   },
   server: {
-    // Pinned: localMart-BEE's CORS allowlist (src/config/allowOrigins.ts)
+    // Pinned: localMart-BE's CORS allowlist (src/config/allowOrigins.ts)
     // names this origin exactly.
     port: 5174,
     strictPort: true,
     // Through the Nginx gateway (`npm run gateway`), which sends these /api
-    // paths to localMart-BEE.
+    // paths to localMart-BE.
     proxy: {
       '/api': {
         target: 'http://localhost:8000',
