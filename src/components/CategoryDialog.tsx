@@ -4,11 +4,13 @@ import { toast } from 'sonner'
 
 import { errorMessage } from '@/config/apiConfig'
 import {
+  useCategoriesQuery,
   useCreateCategoryMutation,
   useUpdateCategoryMutation,
   type CategoryRow,
 } from '@/store/services/categoriesApi'
 import { useUploadProductImagesMutation } from '@/store/services/productsApi'
+import { CategoriesTabPreview } from '@/components/CustomerPhonePreview'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -64,6 +66,7 @@ function CategoryForm({ category, onClose }: { category: CategoryRow | null; onC
   const [create, { isLoading: creating }] = useCreateCategoryMutation()
   const [update, { isLoading: updating }] = useUpdateCategoryMutation()
   const [uploadImages, { isLoading: uploading }] = useUploadProductImagesMutation()
+  const { data: all = [] } = useCategoriesQuery()
   const busy = creating || updating || uploading
 
   const setShelf = (index: number, label: string) =>
@@ -111,6 +114,18 @@ function CategoryForm({ category, onClose }: { category: CategoryRow | null; onC
 
   return (
     <form onSubmit={onSubmit} className="grid gap-4">
+      <CategoriesTabPreview
+        category={{
+          title: form.title.trim(),
+          subtitle: form.subtitle.trim(),
+          image: form.image.trim(),
+          icon: form.icon.trim(),
+          shelves: [],
+        }}
+        others={all
+          .filter((c) => c.isActive && c.slug !== category?.slug)
+          .map((c) => ({ title: c.title, subtitle: c.subtitle, image: c.image, icon: c.icon, shelves: c.subCategories }))}
+      />
       <div className="grid gap-2">
         <Label htmlFor="cat-title">Title</Label>
         <Input

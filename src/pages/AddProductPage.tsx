@@ -18,6 +18,7 @@ import {
   type Category,
   type NewProduct,
 } from "@/store/services/productsApi";
+import { CategoryScreenPreview } from "@/components/CustomerPhonePreview";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -101,7 +102,8 @@ export default function AddProductPage() {
   const [form, setForm] = useState(EMPTY);
   const { data: categories = [] } = useCategoriesQuery();
   const categoryItems = categories.map((c) => ({ value: c.slug, label: c.title }));
-  const shelves = categories.find((c) => c.slug === form.category)?.subCategories ?? [];
+  const pickedCategory = categories.find((c) => c.slug === form.category);
+  const shelves = pickedCategory?.subCategories ?? [];
   const shelfItems = shelves.map((s) => ({ value: s.slug, label: s.label }));
   const [shape, setShape] = useState<Shape>("pack");
   const [sizes, setSizes] = useState<SizeRow[]>(() => [newSize()]);
@@ -548,10 +550,22 @@ export default function AddProductPage() {
         <Card>
           <CardHeader>
             <CardTitle>Preview</CardTitle>
-            <CardDescription>How it looks on the customer app.</CardDescription>
+            <CardDescription>
+              A simulation of the customer app, not the real one.
+            </CardDescription>
           </CardHeader>
           <CardContent className='grid gap-3'>
-            <ProductCard product={draft} />
+            <CategoryScreenPreview
+              category={{
+                title: pickedCategory?.title ?? "",
+                subtitle: pickedCategory?.subtitle,
+                image: pickedCategory?.image,
+                icon: pickedCategory?.icon,
+                shelves,
+              }}
+              shelf={form.subCategory}
+              product={draft}
+            />
           </CardContent>
         </Card>
         <Card>
