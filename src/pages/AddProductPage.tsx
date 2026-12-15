@@ -10,8 +10,8 @@ import {
 import { toast } from "sonner";
 
 import { errorMessage } from "@/config/apiConfig";
+import { useCategoriesQuery } from "@/store/services/categoriesApi";
 import {
-  CATEGORIES,
   useCatalogProductsQuery,
   useCreateProductMutation,
   useUploadProductImagesMutation,
@@ -99,6 +99,10 @@ const optional = (value: string): string | undefined =>
 /** Adds a product to the catalogue (POST /api/products), with Local Mart's own price and stock. */
 export default function AddProductPage() {
   const [form, setForm] = useState(EMPTY);
+  const { data: categories = [] } = useCategoriesQuery();
+  const categoryItems = categories.map((c) => ({ value: c.slug, label: c.title }));
+  const shelves = categories.find((c) => c.slug === form.category)?.subCategories ?? [];
+  const shelfItems = shelves.map((s) => ({ value: s.slug, label: s.label }));
   const [shape, setShape] = useState<Shape>("pack");
   const [sizes, setSizes] = useState<SizeRow[]>(() => [newSize()]);
   const [error, setError] = useState<string | null>(null);
@@ -238,20 +242,19 @@ export default function AddProductPage() {
               />
             </div>
             <div className='grid gap-2'>
-              <Label htmlFor='category'>Aisle</Label>
+              <Label htmlFor='category'>Category</Label>
               <Select
-                items={CATEGORIES}
+                items={categoryItems}
                 value={form.category}
                 onValueChange={(value) => {
-                  const next = CATEGORIES.find((c) => c.value === value);
-                  if (next) setForm((f) => ({ ...f, category: next.value }));
+                  if (value) setForm((f) => ({ ...f, category: String(value), subCategory: "" }));
                 }}
               >
                 <SelectTrigger id='category' className='w-full'>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {CATEGORIES.map((c) => (
+                  {categoryItems.map((c) => (
                     <SelectItem key={c.value} value={c.value}>
                       {c.label}
                     </SelectItem>
@@ -261,14 +264,35 @@ export default function AddProductPage() {
             </div>
             <div className='grid gap-2'>
               <Label htmlFor='subCategory'>Shelf</Label>
-              <Input
-                id='subCategory'
-                value={form.subCategory}
-                onChange={field("subCategory")}
-                placeholder='e.g. staples, dairy-bakery'
-                maxLength={60}
-                required
-              />
+              {shelves.length ? (
+                <Select
+                  items={shelfItems}
+                  value={form.subCategory}
+                  onValueChange={(value) =>
+                    setForm((f) => ({ ...f, subCategory: String(value ?? "") }))
+                  }
+                >
+                  <SelectTrigger id='subCategory' className='w-full'>
+                    <SelectValue placeholder='Pick a shelf' />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {shelfItems.map((s) => (
+                      <SelectItem key={s.value} value={s.value}>
+                        {s.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <Input
+                  id='subCategory'
+                  value={form.subCategory}
+                  onChange={field("subCategory")}
+                  placeholder='e.g. general'
+                  maxLength={60}
+                  required
+                />
+              )}
             </div>
             <div className='grid gap-2'>
               <Label htmlFor='pack'>Pack (optional)</Label>

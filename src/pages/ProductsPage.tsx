@@ -3,7 +3,8 @@ import { useSearchParams } from 'react-router-dom'
 import { Loader2, Pencil, Trash2 } from 'lucide-react'
 
 import { errorMessage } from '@/config/apiConfig'
-import { CATEGORIES, useAdminCatalogQuery, type Category, type Product } from '@/store/services/productsApi'
+import { useCategoriesQuery } from '@/store/services/categoriesApi'
+import { useAdminCatalogQuery, type Category, type Product } from '@/store/services/productsApi'
 import DeleteProductDialog from '@/components/DeleteProductDialog'
 import EditProductDialog from '@/components/EditProductDialog'
 import ProductCard from '@/components/ProductCard'
@@ -16,15 +17,6 @@ const STEP = 24
 /** localMart-BE's cap on one page of the catalogue. */
 const MAX_LIMIT = 100
 
-const SHORT_LABEL: Record<Category, string> = {
-  grocery: 'Grocery',
-  'livestock-vegetables': 'Fresh',
-  medicine: 'Medicine',
-  food: 'Food',
-}
-
-const isCategory = (value: string | null): value is Category => CATEGORIES.some((c) => c.value === value)
-
 /**
  * Every catalogue product, out-of-stock ones too (GET /api/products/admin/catalog), drawn as the
  * customer app shows it, with an edit form for details, price and stock. `?category=grocery`
@@ -32,8 +24,9 @@ const isCategory = (value: string | null): value is Category => CATEGORIES.some(
  */
 export default function ProductsPage() {
   const [params, setParams] = useSearchParams()
+  const { data: categories = [] } = useCategoriesQuery()
   const raw = params.get('category')
-  const category = isCategory(raw) ? raw : undefined
+  const category: Category | undefined = raw || undefined
   const [limit, setLimit] = useState(STEP)
   const [editing, setEditing] = useState<Product | null>(null)
   const [deleting, setDeleting] = useState<Product | null>(null)
@@ -41,11 +34,11 @@ export default function ProductsPage() {
   const shown = data?.products.length ?? 0
   const total = data?.meta?.total ?? shown
   const canLoadMore = shown < total && limit < MAX_LIMIT
-  const noun = category ? `${SHORT_LABEL[category].toLowerCase()} products` : 'products'
+  const noun = category ? `${(categories.find((c) => c.slug === category)?.title ?? category).toLowerCase()} products` : 'products'
 
   const pick = (value: string) => {
     setLimit(STEP)
-    setParams(isCategory(value) ? { category: value } : {}, { replace: true })
+    setParams(value === 'all' ? {} : { category: value }, { replace: true })
   }
 
   return (
@@ -62,9 +55,9 @@ export default function ProductsPage() {
         <Tabs value={category ?? 'all'} onValueChange={(value) => pick(String(value))}>
           <TabsList>
             <TabsTrigger value="all">All</TabsTrigger>
-            {CATEGORIES.map((c) => (
-              <TabsTrigger key={c.value} value={c.value}>
-                {SHORT_LABEL[c.value]}
+            {categories.map((c) => (
+              <TabsTrigger key={c.slug} value={c.slug}>
+                {c.title}
               </TabsTrigger>
             ))}
           </TabsList>

@@ -8,6 +8,7 @@ import {
   LogOut,
   Package,
   PackagePlus,
+  Tags,
   ShoppingBag,
   Sprout,
   Store,
@@ -96,6 +97,7 @@ const NAV_SECTIONS: NavEntry[][] = [
       items: [
         { to: '/products', label: 'All Products', icon: Package, end: true },
         { to: '/products/new', label: 'Add Product', icon: PackagePlus },
+        { to: '/categories', label: 'Categories', icon: Tags },
       ],
     },
     { to: '/cultivation', label: 'Cultivation Records', icon: Wheat },

@@ -6,6 +6,7 @@ import AddProductPage from '@/pages/AddProductPage'
 import BannerFestivalsPage from '@/pages/BannerFestivalsPage'
 import BannerFormPage from '@/pages/BannerFormPage'
 import BannersPage from '@/pages/BannersPage'
+import CategoriesPage from '@/pages/CategoriesPage'
 import CultivationPage from '@/pages/CultivationPage'
 import ApprovalsPage from '@/pages/ApprovalsPage'
 import DashboardPage from '@/pages/DashboardPage'
@@ -30,6 +31,7 @@ export const router = createBrowserRouter([
           { index: true, element: <DashboardPage /> },
           { path: 'products', element: <ProductsPage /> },
           { path: 'products/new', element: <AddProductPage /> },
+          { path: 'categories', element: <CategoriesPage /> },
           { path: 'banners', element: <BannersPage /> },
           { path: 'banners/new', element: <BannerFormPage /> },
           { path: 'banners/festivals', element: <BannerFestivalsPage /> },

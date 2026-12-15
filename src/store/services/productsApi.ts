@@ -1,14 +1,8 @@
 import type { Envelope, PageMeta } from '@/config/apiConfig'
 import { adminApi } from '@/config/apiSlice'
 
-export const CATEGORIES = [
-  { value: 'grocery', label: 'Grocery' },
-  { value: 'livestock-vegetables', label: 'Fresh (vegetables, meat, fish)' },
-  { value: 'medicine', label: 'Medicine' },
-  { value: 'food', label: 'Food' },
-] as const
-
-export type Category = (typeof CATEGORIES)[number]['value']
+/** A category's slug. The categories themselves come from categoriesApi. */
+export type Category = string
 
 /** One size of a product sold by weight or count. */
 export interface SizeInput {

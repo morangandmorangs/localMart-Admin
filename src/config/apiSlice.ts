@@ -9,6 +9,6 @@ import { baseQuery } from './apiConfig'
 export const adminApi = createApi({
   reducerPath: 'adminApi',
   baseQuery,
-  tagTypes: ['Me', 'Catalog', 'Proposals', 'Partners', 'Banners', 'Orders'],
+  tagTypes: ['Me', 'Catalog', 'Categories', 'Proposals', 'Partners', 'Banners', 'Orders'],
   endpoints: () => ({}),
 })
