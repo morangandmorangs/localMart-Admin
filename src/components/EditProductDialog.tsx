@@ -164,7 +164,7 @@ function EditForm({ product, onClose }: { product: Product; onClose: () => void 
     }
   }
 
-  const field = (id: string, label: string, value: string, set: (v: string) => void, extra?: { inputMode?: 'decimal' | 'numeric' }) => (
+  const field = (id: string, label: string, value: string, set: (v: string) => void, extra?: { inputMode?: 'decimal' | 'numeric'; maxLength?: number }) => (
     <div className="grid gap-1.5">
       <Label htmlFor={id}>{label}</Label>
       <Input id={id} value={value} onChange={(e) => set(e.target.value)} disabled={busy} {...extra} />
@@ -233,19 +233,19 @@ function EditForm({ product, onClose }: { product: Product; onClose: () => void 
               <p className="pb-2 text-sm">{r.label}</p>
               <div className="grid gap-1.5">
                 <Label htmlFor={`price-${r.id}`}>Price ₹</Label>
-                <Input id={`price-${r.id}`} inputMode="decimal" value={r.price} disabled={busy} onChange={(e) => setRow(r.id, { price: e.target.value })} />
+                <Input id={`price-${r.id}`} inputMode="decimal" maxLength={10} value={r.price} disabled={busy} onChange={(e) => setRow(r.id, { price: e.target.value.replace(/[^\d.]/g, '') })} />
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor={`stock-${r.id}`}>Stock</Label>
-                <Input id={`stock-${r.id}`} inputMode="numeric" value={r.stockCount} disabled={busy} onChange={(e) => setRow(r.id, { stockCount: e.target.value })} />
+                <Input id={`stock-${r.id}`} inputMode="numeric" maxLength={7} value={r.stockCount} disabled={busy} onChange={(e) => setRow(r.id, { stockCount: e.target.value.replace(/\D/g, '') })} />
               </div>
             </div>
           ))}
         </fieldset>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
-          {field('edit-price', 'Price ₹', price, setPrice, { inputMode: 'decimal' })}
-          {field('edit-stock', 'Stock count', stock, setStock, { inputMode: 'numeric' })}
+          {field('edit-price', 'Price ₹', price, setPrice, { inputMode: 'decimal', maxLength: 10 })}
+          {field('edit-stock', 'Stock count', stock, setStock, { inputMode: 'numeric', maxLength: 7 })}
         </div>
       )}
 

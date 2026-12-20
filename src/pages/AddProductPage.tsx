@@ -403,7 +403,8 @@ export default function AddProductPage() {
                     <Input
                       id='price'
                       type='number'
-                      min={0}
+                      min={0.01}
+                      max={1000000}
                       step={0.01}
                       value={form.price}
                       onChange={field("price")}
@@ -467,7 +468,8 @@ export default function AddProductPage() {
                         <Input
                           id={`size-price-${s.key}`}
                           type='number'
-                          min={0}
+                          min={0.01}
+                          max={1000000}
                           step={0.01}
                           value={s.price}
                           required={shape === "sizes"}

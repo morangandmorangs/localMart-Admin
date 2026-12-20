@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { PackagePlus, Plus } from 'lucide-react'
 
 import { formatRupees } from '@/lib/format'
@@ -59,13 +59,13 @@ export default function ProductCard({
         chipOn: 'border-[#1E4D3A] bg-[#1E4D3A] text-white',
       }
     : {
-        card: 'border-neutral-500 bg-neutral-600 text-neutral-100',
-        media: 'bg-neutral-700',
-        icon: 'text-neutral-200',
-        muted: 'text-neutral-200',
-        low: 'text-neutral-200',
-        chip: 'border-neutral-300 text-neutral-100',
-        chipOn: 'border-neutral-100 bg-neutral-100 text-neutral-900',
+        card: 'border-border bg-card text-card-foreground',
+        media: 'bg-muted',
+        icon: 'text-muted-foreground',
+        muted: 'text-muted-foreground',
+        low: 'text-destructive',
+        chip: 'border-border text-foreground',
+        chipOn: 'border-primary bg-primary text-primary-foreground',
       }
   const details = appExact ? [] : [
     { label: 'Shelf', value: product.subCategory?.trim() },
@@ -79,7 +79,7 @@ export default function ProductCard({
       <div
         className={cn(
           'flex aspect-[1.6] items-center justify-center overflow-hidden', appExact ? 'rounded-2xl' : 'rounded-lg', t.media,
-          image && stock === 0 && 'opacity-45',
+          appExact && image && stock === 0 && 'opacity-45',
         )}
       >
         {image ? (
@@ -88,7 +88,7 @@ export default function ProductCard({
           <PackagePlus className={cn('size-8', t.icon)} aria-hidden />
         )}
       </div>
-      <p className={cn('mt-1 line-clamp-2 min-h-10 leading-5', appExact ? 'font-extrabold' : 'font-semibold')}>{product.name || 'Product name'}</p>
+      <p className={cn('line-clamp-2 leading-5', appExact ? 'font-extrabold' : 'font-semibold')}>{product.name || 'Product name'}</p>
       {appExact ? (
         (caption || (product.pack && !variant)) && (
           <p className={cn('text-xs', t.muted)}>
@@ -98,18 +98,18 @@ export default function ProductCard({
         )
       ) : (
         (details.length > 0 || (product.pack && !variant)) && (
-          <dl className="grid gap-0.5 text-xs text-neutral-200">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
             {details.map((d) => (
-              <div key={d.label} className="flex gap-1">
-                <dt className="shrink-0 text-neutral-300">{d.label}:</dt>
-                <dd className="line-clamp-2">{d.value}</dd>
-              </div>
+              <Fragment key={d.label}>
+                <dt>{d.label}</dt>
+                <dd className="line-clamp-2 text-card-foreground">{d.value}</dd>
+              </Fragment>
             ))}
             {product.pack && !variant && (
-              <div className="flex gap-1">
-                <dt className="shrink-0 text-neutral-300">Pack:</dt>
-                <dd>{product.pack}</dd>
-              </div>
+              <>
+                <dt>Pack</dt>
+                <dd className="text-card-foreground">{product.pack}</dd>
+              </>
             )}
           </dl>
         )
@@ -155,7 +155,7 @@ export default function ProductCard({
             </span>
           )
         ) : (
-          <span className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium">
+          <span className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium">
             {product.requiresPrescription ? 'Upload Rx' : 'Add'}
           </span>
         )}
